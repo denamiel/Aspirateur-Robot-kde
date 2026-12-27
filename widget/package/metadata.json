@@ -1,0 +1,14 @@
+{
+  "KPlugin": {
+    "Id": "org.denamiel.aspirateurrobot",
+    "Name": "Aspirateur Robot KDE",
+    "Description": "État et commandes locales du robot aspirateur",
+    "Icon": "aspirateur-robot-kde",
+    "Category": "Utilities",
+    "Version": "0.1.0",
+    "License": "MIT",
+    "Website": "https://github.com/denamiel/Aspirateur-Robot-kde"
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}
