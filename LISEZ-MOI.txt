@@ -1,0 +1,48 @@
+ROOMBA • PILOTAGE LOCAL KDE — préversion 0.1
+==========================================
+
+Ce panneau Qt/PySide6 utilise la clé de ton Roomba i7 déjà enregistrée
+dans le trousseau KDE (secret-tool). Il n'appelle aucun service cloud,
+ne nécessite aucun serveur Home Assistant et ne contient aucun secret.
+
+INSTALLER (sans sudo)
+1. Extrais l'archive dans un dossier de ton choix.
+2. Ouvre un terminal dans le dossier extrait, puis exécute :
+   bash Installer.sh
+3. Dans le menu des applications KDE, recherche « Roomba – Pilotage local ».
+
+PySide6 est requis (il est normalement déjà disponible avec Mirivue KDE).
+Si nécessaire : sudo dnf install python3-pyside6
+
+UTILISER
+• Le PC doit être sur le même réseau local que le robot.
+• Le trousseau KDE doit être déverrouillé.
+• Actualiser : lecture de la batterie, du cycle, du défaut et du bac si disponible.
+• Démarrer, pause, reprendre, arrêter ou retour à la base : chaque commande
+  demande une confirmation. Aucun nettoyage automatique.
+• Le nettoyage et les déplacements restent à tester sur le robot réel.
+  Assure-toi que le sol est dégagé et observe le robot lors du premier essai.
+• Le retour à la base met d'abord en pause un nettoyage en cours.
+• Une commande envoyée n'est pas forcément exécutée : le panneau distingue
+  envoi et changement d'état confirmé.
+• Le firmware du i7 présente un certificat TLS autosigné. La connexion
+  locale vérifie l'identifiant et le modèle découverts du robot avant de
+  s'authentifier, mais ne valide pas le certificat à l'aide d'une autorité
+  publique. Utilise exclusivement ton réseau local de confiance.
+• Ne publie pas le port MQTT du robot sur Internet.
+• MQTT n'accepte qu'une connexion locale simultanée : ferme l'application
+  iRobot si nécessaire. Le panneau se déconnecte après chaque opération.
+
+DÉSINSTALLER
+rm -f -- "$HOME/.local/share/applications/tress-roomba.desktop"
+rm -f -- "$HOME/.local/share/tress-roomba/roomba.py"
+rmdir -- "$HOME/.local/share/tress-roomba"
+
+La désinstallation ne supprime pas la clé de connexion KDE.
+Pour supprimer cette clé spécifique (rend l'accès impossible sans nouvel
+appairage) :
+secret-tool clear application tress-roomba device roomba-i7
+
+Références : https://www.home-assistant.io/integrations/roomba/
+https://github.com/koalazak/dorita980
+https://github.com/pschmitt/roombapy

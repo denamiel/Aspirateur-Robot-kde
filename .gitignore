@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.rpm
+.env
+*.key
+*.pem
+credentials.json
