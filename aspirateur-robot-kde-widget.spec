@@ -1,0 +1,68 @@
+%global commit 7aeaf18c37dd11f43247c82a4c2c04ae0dfa8220
+%global appletid org.denamiel.aspirateurrobot
+
+Name:           aspirateur-robot-kde-widget
+Version:        0.1.0
+Release:        0.1.rc1%{?dist}
+Summary:        Widget Plasma 6 pour Aspirateur Robot KDE
+License:        MIT
+URL:            https://github.com/denamiel/Aspirateur-Robot-kde
+Source0:        %{url}/archive/%{commit}.tar.gz#/Aspirateur-Robot-kde-%{commit}.tar.gz
+BuildRequires:  cmake
+BuildRequires:  gcc-c++
+BuildRequires:  qt6-qtbase-devel
+BuildRequires:  qt6-qtdeclarative-devel
+BuildRequires:  python3-devel
+BuildRequires:  plasma-sdk
+BuildRequires:  plasma-desktop
+BuildRequires:  dbus-daemon
+Requires:       aspirateur-robot-kde >= 0.1.0-0.2.rc2
+Requires:       plasma-workspace >= 6
+Requires:       kf6-kirigami
+Requires:       qt6-qtdeclarative
+
+%description
+Composant graphique natif Plasma 6 pour consulter l'état du robot et le piloter
+manuellement sans ouvrir l'application principale. Fond Plasma standard ou
+transparent via le réglage natif du bureau. Utilise le moteur du paquet
+aspirateur-robot-kde et le trousseau KDE de l'utilisateur.
+
+%prep
+%autosetup -n Aspirateur-Robot-kde-%{commit}
+
+%build
+cmake -S widget/backend -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo -DQML_INSTALL_DIR=%{_libdir}/qt6/qml
+cmake --build build --parallel %{_smp_build_ncpus}
+
+%install
+DESTDIR=%{buildroot} cmake --install build --prefix %{_prefix}
+install -Dpm 0755 widget/backend/helper.py %{buildroot}%{_libexecdir}/aspirateur-robot-kde-widget-helper
+install -Dpm 0644 widget/package/metadata.json %{buildroot}%{_datadir}/plasma/plasmoids/%{appletid}/metadata.json
+install -Dpm 0644 widget/package/contents/ui/main.qml %{buildroot}%{_datadir}/plasma/plasmoids/%{appletid}/contents/ui/main.qml
+
+%check
+(cd widget/backend && %{python3} -B -m unittest -v test_helper.py)
+ctest --test-dir build --output-on-failure
+# Load the actual applet in the Plasma SDK, in a disposable build session.
+# No enrolled robot or KDE keyring is available in this chroot.
+export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_LOGGING_RULES='qml.info=true'
+export QML_IMPORT_PATH="%{buildroot}%{_libdir}/qt6/qml"
+export XDG_DATA_DIRS="%{buildroot}%{_datadir}:%{_datadir}"
+set +e
+timeout 15s dbus-run-session -- plasmoidviewer -a "%{buildroot}%{_datadir}/plasma/plasmoids/%{appletid}" -l floating -f planar -s 400x350 > widget-smoke.log 2>&1
+rc=$?
+set -e
+cat widget-smoke.log
+test "$rc" = 124 -o "$rc" = 0
+grep -F 'AspirateurWidget: prêt' widget-smoke.log
+! grep -E 'Error loading QML file|is not a type|Cannot assign|ReferenceError|module .* is not installed' widget-smoke.log
+
+%files
+%license LICENSE
+%{_libexecdir}/aspirateur-robot-kde-widget-helper
+%{_libdir}/qt6/qml/org/denamiel/aspirateur/
+%{_datadir}/plasma/plasmoids/%{appletid}/
+
+%changelog
+* Sun Dec 27 2026 Aspirateur Robot KDE contributors - 0.1.0-0.1.rc1
+- Premier composant graphique natif Plasma 6, moteur réutilisé et fond configurable.
