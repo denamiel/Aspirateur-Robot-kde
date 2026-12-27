@@ -1,4 +1,4 @@
-# VacuumPilot KDE
+# Aspirateur Robot KDE
 
 Panneau local Qt/PySide6 pour piloter un aspirateur robot compatible iRobot Roomba i7. Projet privé, préversion 0.1, sans affiliation à iRobot.
 
