@@ -1,4 +1,4 @@
-%global commit 7aeaf18c37dd11f43247c82a4c2c04ae0dfa8220
+%global commit a613977eb5a6907b7e150761714b8273ca40384a
 %global appletid org.denamiel.aspirateurrobot
 
 Name:           aspirateur-robot-kde-widget
@@ -49,16 +49,18 @@ ctest --test-dir build --output-on-failure
 # No enrolled robot or KDE keyring is available in this chroot.
 export XDG_RUNTIME_DIR=$(mktemp -d)
 chmod 700 "$XDG_RUNTIME_DIR"
-export QT_QPA_PLATFORM=xcb QT_QUICK_BACKEND=software QT_LOGGING_RULES='qml.info=true'
+export QT_QPA_PLATFORM=xcb QT_QUICK_BACKEND=software QT_QPA_PLATFORMTHEME=generic QT_NO_XDG_DESKTOP_PORTAL=1
+export XDG_CURRENT_DESKTOP=KDE QT_LOGGING_RULES='qml.warning=true'
 export QML_IMPORT_PATH="%{buildroot}%{_libdir}/qt6/qml"
 export XDG_DATA_DIRS="%{buildroot}%{_datadir}:%{_datadir}"
 set +e
-timeout 30s xvfb-run -a -s "-screen 0 1280x720x24" dbus-run-session -- plasmoidviewer -a "%{appletid}" -l floating -f planar -s 400x350 > widget-smoke.log 2>&1
+timeout 40s xvfb-run -a -s "-screen 0 1280x720x24" dbus-run-session -- plasmawindowed "%{appletid}" > widget-smoke.log 2>&1
 rc=$?
 set -e
 cat widget-smoke.log
 test "$rc" = 124 -o "$rc" = 0
 grep -F 'AspirateurWidget: prêt' widget-smoke.log
+grep -F 'AspirateurWidget: commandes affichées' widget-smoke.log
 ! grep -E 'Error loading QML file|is not a type|Cannot assign|ReferenceError|module .* is not installed' widget-smoke.log
 
 %files
