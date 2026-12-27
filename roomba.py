@@ -176,7 +176,7 @@ def configure_application(app):
     app.setApplicationDisplayName("Aspirateur Robot KDE")
     app.setDesktopFileName(APP_ID)
     icon = QIcon.fromTheme(APP_ID)
-    if icon.isNull():
+    if icon.isNull() or icon.pixmap(32, 32).isNull():
         path = QStandardPaths.locate(QStandardPaths.StandardLocation.GenericDataLocation, f"icons/hicolor/scalable/apps/{APP_ID}.svg")
         if path:
             icon = QIcon(path)
