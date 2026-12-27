@@ -16,6 +16,8 @@ BuildRequires:  python3-devel
 BuildRequires:  plasma-sdk
 BuildRequires:  plasma-desktop
 BuildRequires:  dbus-daemon
+BuildRequires:  xorg-x11-server-Xvfb
+BuildRequires:  xorg-x11-xauth
 Requires:       aspirateur-robot-kde >= 0.1.0-0.2.rc2
 Requires:       plasma-workspace >= 6
 Requires:       kf6-kirigami
@@ -45,11 +47,13 @@ install -Dpm 0644 widget/package/contents/ui/main.qml %{buildroot}%{_datadir}/pl
 ctest --test-dir build --output-on-failure
 # Load the actual applet in the Plasma SDK, in a disposable build session.
 # No enrolled robot or KDE keyring is available in this chroot.
-export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software QT_LOGGING_RULES='qml.info=true'
+export XDG_RUNTIME_DIR=$(mktemp -d)
+chmod 700 "$XDG_RUNTIME_DIR"
+export QT_QPA_PLATFORM=xcb QT_QUICK_BACKEND=software QT_LOGGING_RULES='qml.info=true'
 export QML_IMPORT_PATH="%{buildroot}%{_libdir}/qt6/qml"
 export XDG_DATA_DIRS="%{buildroot}%{_datadir}:%{_datadir}"
 set +e
-timeout 15s dbus-run-session -- plasmoidviewer -a "%{buildroot}%{_datadir}/plasma/plasmoids/%{appletid}" -l floating -f planar -s 400x350 > widget-smoke.log 2>&1
+timeout 30s xvfb-run -a -s "-screen 0 1280x720x24" dbus-run-session -- plasmoidviewer -a "%{appletid}" -l floating -f planar -s 400x350 > widget-smoke.log 2>&1
 rc=$?
 set -e
 cat widget-smoke.log
