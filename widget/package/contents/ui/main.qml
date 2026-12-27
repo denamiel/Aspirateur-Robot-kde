@@ -15,7 +15,7 @@ PlasmoidItem {
 
     RobotController { id: controller }
     Component.onCompleted: {
-        console.info("AspirateurWidget: prêt")
+        console.warn("AspirateurWidget: prêt")
         controller.refresh()
     }
     Timer {
@@ -39,6 +39,7 @@ PlasmoidItem {
 
     fullRepresentation: ColumnLayout {
         id: view
+        Component.onCompleted: console.warn("AspirateurWidget: commandes affichées")
         Layout.minimumWidth: Kirigami.Units.gridUnit * 13
         Layout.minimumHeight: Kirigami.Units.gridUnit * 11
         Layout.preferredWidth: Kirigami.Units.gridUnit * 17
