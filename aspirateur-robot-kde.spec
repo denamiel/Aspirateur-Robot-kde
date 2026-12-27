@@ -1,4 +1,4 @@
-%global commit 346b1b9160b65ae512698f995170d681df6781ea
+%global commit d43b7dd77947e4a067f81117b3b95e6661691b17
 
 Name:           aspirateur-robot-kde
 Version:        0.1.0
@@ -38,7 +38,7 @@ install -Dpm 0644 aspirateur-robot-kde.svg %{buildroot}%{_datadir}/icons/hicolor
 %check
 %{python3} -B -m unittest -v test_roomba.py
 desktop-file-validate aspirateur-robot-kde.desktop
-QT_QPA_PLATFORM=offscreen %{python3} -B -c 'from PySide6.QtWidgets import QApplication, QWidget; from PySide6.QtGui import QIcon; from roomba import configure_application; app=QApplication([]); QIcon.setThemeSearchPaths(["%{buildroot}%{_datadir}/icons"]+QIcon.themeSearchPaths()); QIcon.setThemeName("hicolor"); configure_application(app); assert app.desktopFileName()=="aspirateur-robot-kde"; assert not app.windowIcon().pixmap(32,32).isNull(); w=QWidget(); w.show(); app.processEvents(); w.close()'
+XDG_DATA_DIRS=%{buildroot}%{_datadir}:%{_datadir} QT_QPA_PLATFORM=offscreen %{python3} -B -c 'from PySide6.QtWidgets import QApplication, QWidget; from PySide6.QtGui import QIcon; from roomba import configure_application; app=QApplication([]); QIcon.setThemeSearchPaths(["%{buildroot}%{_datadir}/icons"]+QIcon.themeSearchPaths()); QIcon.setThemeName("hicolor"); configure_application(app); assert app.desktopFileName()=="aspirateur-robot-kde", app.desktopFileName(); assert not app.windowIcon().pixmap(32,32).isNull(), "Icône SVG non rendue"; w=QWidget(); w.show(); app.processEvents(); w.close()'
 
 %files
 %license LICENSE
