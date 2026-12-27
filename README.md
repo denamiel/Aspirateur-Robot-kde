@@ -15,4 +15,12 @@ Ouvrir « Aspirateur Robot KDE » dans le menu KDE. L'application utilise une cl
 
 ## Validation
 
-`python3 -B -m unittest -v test_roomba.py` : 11 tests de protocole simulés. Lecture réelle de la batterie et de l'état confirmée sur le i7 avec la clé KDE ; interface RC1 et lecture de l'état validées sur Fedora 45 KDE Wayland. Les déplacements réels restent à qualifier. RC2 : correction de l'identité de la fenêtre et nouvelle icône vectorielle ; validation de la barre des tâches à effectuer sur le poste.
+`python3 -B -m unittest -v test_roomba.py` : 11 tests de protocole simulés. Lecture réelle de la batterie et de l'état confirmée sur le i7 avec la clé KDE ; interface RC1 et lecture de l'état validées sur Fedora 45 KDE Wayland. Démarrage, arrêt et retour à la base ont été validés sur un Roomba i7 réel. Pause et reprise restent à qualifier séparément. RC2 : correction de l'identité de la fenêtre et nouvelle icône vectorielle ; icône de la barre des tâches vérifiée sur Fedora 45 KDE Wayland.
+
+## Composant graphique Plasma 6 (en construction)
+
+Le widget est un paquet optionnel séparé, `aspirateur-robot-kde-widget`, dans le même dépôt COPR. Il réutilise le moteur du paquet principal et le trousseau KDE, sans nécessiter l'ouverture de l'application. Le widget n'envoie aucune commande de déplacement automatiquement : les boutons demandent confirmation.
+
+Après publication de la préversion, installer avec `sudo dnf install --refresh aspirateur-robot-kde-widget`, puis clic droit sur le bureau, entrer en mode édition, ajouter « Aspirateur Robot KDE » depuis les composants graphiques. Le réglage natif du fond Plasma permet de conserver le fond habituel ou de le masquer entièrement.
+
+Les tests du widget sont exécutés avec un moteur simulé et dans une session graphique jetable. Le fonctionnement sur le bureau réel reste à valider.
