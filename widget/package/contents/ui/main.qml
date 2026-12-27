@@ -75,8 +75,7 @@ PlasmoidItem {
             }
             PC.ToolButton {
                 icon.name: "view-refresh"
-                text: "Actualiser"
-                display: PC.AbstractButton.IconOnly
+                Accessible.name: "Actualiser"
                 enabled: !controller.busy
                 onClicked: controller.refresh()
             }
