@@ -1,4 +1,4 @@
-%global commit a613977eb5a6907b7e150761714b8273ca40384a
+%global commit 90d18a4c4182d8942645655c7299e99754c7a724
 %global appletid org.denamiel.aspirateurrobot
 
 Name:           aspirateur-robot-kde-widget
@@ -45,22 +45,25 @@ install -Dpm 0644 widget/package/contents/ui/main.qml %{buildroot}%{_datadir}/pl
 %check
 (cd widget/backend && %{python3} -B -m unittest -v test_helper.py)
 ctest --test-dir build --output-on-failure
-# Load the actual applet in the Plasma SDK, in a disposable build session.
-# No enrolled robot or KDE keyring is available in this chroot.
+# Load the actual installed applet using the official Plasma SDK, in a disposable session.
+# Use an absolute package path and capture messages directly rather than journald.
 export XDG_RUNTIME_DIR=$(mktemp -d)
 chmod 700 "$XDG_RUNTIME_DIR"
-export QT_QPA_PLATFORM=xcb QT_QUICK_BACKEND=software QT_QPA_PLATFORMTHEME=generic QT_NO_XDG_DESKTOP_PORTAL=1
-export XDG_CURRENT_DESKTOP=KDE QT_LOGGING_RULES='qml.warning=true'
+export XDG_CONFIG_HOME=$(mktemp -d) XDG_CACHE_HOME=$(mktemp -d)
+export XDG_DATA_HOME="%{buildroot}%{_datadir}"
+export QT_QPA_PLATFORM=xcb QT_QUICK_BACKEND=software QT_QPA_PLATFORMTHEME=generic QT_NO_XDG_DESKTOP_PORTAL=1 QT_FORCE_STDERR_LOGGING=1
+export XDG_CURRENT_DESKTOP=KDE QT_LOGGING_RULES='*.warning=true;*.critical=true'
+export ASPIRATEUR_WIDGET_SMOKE_TEST=1
 export QML_IMPORT_PATH="%{buildroot}%{_libdir}/qt6/qml"
 export XDG_DATA_DIRS="%{buildroot}%{_datadir}:%{_datadir}"
 set +e
-timeout 40s xvfb-run -a -s "-screen 0 1280x720x24" dbus-run-session -- plasmawindowed "%{appletid}" > widget-smoke.log 2>&1
+timeout --kill-after=5s 45s xvfb-run -a -s "-screen 0 1280x720x24" dbus-run-session -- plasmoidviewer -a "%{buildroot}%{_datadir}/plasma/plasmoids/%{appletid}" -l floating -f planar -s 600x480 > widget-smoke.log 2>&1
 rc=$?
 set -e
 cat widget-smoke.log
 test "$rc" = 124 -o "$rc" = 0
-grep -F 'AspirateurWidget: prêt' widget-smoke.log
-grep -F 'AspirateurWidget: commandes affichées' widget-smoke.log
+grep -F 'AspirateurWidget smoke: root' widget-smoke.log
+grep -F 'AspirateurWidget smoke: controls' widget-smoke.log
 ! grep -E 'Error loading QML file|is not a type|Cannot assign|ReferenceError|module .* is not installed' widget-smoke.log
 
 %files
