@@ -46,7 +46,7 @@ class Tests(unittest.TestCase):
     def test_unknown_action(self):
         with self.assertRaises(r.RobotError):r.command_frame("bogus")
     def test_local_scope(self):
-        self.assertTrue(r.private_ipv4("192.168.0.16"));self.assertFalse(r.private_ipv4("8.8.8.8"))
+        self.assertTrue(r.private_ipv4("192.168.99.42"));self.assertFalse(r.private_ipv4("8.8.8.8"))
         self.assertFalse(r.private_ipv4("127.0.0.1"))
     def test_state_parsing(self):
         state={};r.collect_fields({"state":{"reported":{"batPct":100,"bin":{"full":False},"cleanMissionStatus":{"phase":"charge","error":0}}}},state)

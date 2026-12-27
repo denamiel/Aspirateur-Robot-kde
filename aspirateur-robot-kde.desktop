@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Aspirateur Robot KDE
+Comment=Pilotage local d'un aspirateur robot compatible
+Exec=aspirateur-robot-kde
+Icon=go-home
+Terminal=false
+Categories=Utility;

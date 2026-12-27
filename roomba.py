@@ -185,7 +185,7 @@ def gui():
             except Exception:self.failed.emit("Erreur inattendue. Aucune relance automatique.")
     class Panel(QWidget):
         def __init__(self):
-            super().__init__();self.setWindowTitle("Roomba • Pilotage local");self.resize(510,290)
+            super().__init__();self.setWindowTitle("Aspirateur Robot KDE");self.resize(510,290)
             self.state={};self.thread=None;self.worker=None
             l=QVBoxLayout(self);l.setSpacing(12);l.setContentsMargins(20,18,20,16)
             heading=QHBoxLayout();title=QLabel("Roomba i7");f=title.font();f.setPointSize(f.pointSize()+7);f.setBold(True);title.setFont(f)
