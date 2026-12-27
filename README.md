@@ -17,10 +17,10 @@ Ouvrir « Aspirateur Robot KDE » dans le menu KDE. L'application utilise une cl
 
 `python3 -B -m unittest -v test_roomba.py` : 11 tests de protocole simulés. Lecture réelle de la batterie et de l'état confirmée sur le i7 avec la clé KDE ; interface RC1 et lecture de l'état validées sur Fedora 45 KDE Wayland. Démarrage, arrêt et retour à la base ont été validés sur un Roomba i7 réel. Pause et reprise restent à qualifier séparément. RC2 : correction de l'identité de la fenêtre et nouvelle icône vectorielle ; icône de la barre des tâches vérifiée sur Fedora 45 KDE Wayland.
 
-## Composant graphique Plasma 6 (en construction)
+## Composant graphique Plasma 6 (0.1.0 RC1)
 
 Le widget est un paquet optionnel séparé, `aspirateur-robot-kde-widget`, dans le même dépôt COPR. Il réutilise le moteur du paquet principal et le trousseau KDE, sans nécessiter l'ouverture de l'application. Le widget n'envoie aucune commande de déplacement automatiquement : les boutons demandent confirmation.
 
-Après publication de la préversion, installer avec `sudo dnf install --refresh aspirateur-robot-kde-widget`, puis clic droit sur le bureau, entrer en mode édition, ajouter « Aspirateur Robot KDE » depuis les composants graphiques. Le réglage natif du fond Plasma permet de conserver le fond habituel ou de le masquer entièrement.
+Installer avec `sudo dnf install --refresh aspirateur-robot-kde-widget`, puis clic droit sur le bureau, entrer en mode édition, ajouter « Aspirateur Robot KDE » depuis les composants graphiques. Le réglage natif du fond Plasma permet de conserver le fond habituel ou de le masquer entièrement.
 
-Les tests du widget sont exécutés avec un moteur simulé et dans une session graphique jetable. Le fonctionnement sur le bureau réel reste à valider.
+[Construction COPR Fedora 45 réussie](https://copr.fedorainfracloud.org/coprs/pdenams/Aspirateur-Robot-kde/build/11602197/) : trois tests du moteur simulé, test d’import du plugin C++ QML, chargement de l’applet et de la vue des commandes par `plasmoidviewer` dans une session Xvfb/D-Bus isolée. RPM x86_64 et empreinte vérifiés dans les métadonnées du dépôt. Le fond, l’affichage et les commandes sur le bureau Plasma Wayland et le robot réels restent à valider avec l’utilisateur.
