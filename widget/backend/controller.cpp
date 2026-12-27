@@ -1,4 +1,5 @@
 #include <QObject>
+#include <cstdio>
 #include <QProcess>
 #include <QTimer>
 #include <QJsonDocument>
@@ -69,6 +70,14 @@ public:
     QString status() const { return robotStatus; }
     QString message() const { return detail; }
 
+    // Explicit smoke-test marker independent of KDE's journal logging.
+    Q_INVOKABLE void reportSmoke(const QString &stage) const {
+        if (qEnvironmentVariableIntValue("ASPIRATEUR_WIDGET_SMOKE_TEST") != 1) return;
+        if (stage == QStringLiteral("root") || stage == QStringLiteral("controls")) {
+            std::fprintf(stderr, "AspirateurWidget smoke: %s\n", qPrintable(stage));
+            std::fflush(stderr);
+        }
+    }
     Q_INVOKABLE void refresh() { start({}); }
     Q_INVOKABLE void command(const QString &action) {
         if (!valid || !QStringList{"start","pause","resume","stop","dock"}.contains(action)) return;
