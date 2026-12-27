@@ -50,7 +50,8 @@ ctest --test-dir build --output-on-failure
 export XDG_RUNTIME_DIR=$(mktemp -d)
 chmod 700 "$XDG_RUNTIME_DIR"
 export XDG_CONFIG_HOME=$(mktemp -d) XDG_CACHE_HOME=$(mktemp -d)
-export XDG_DATA_HOME="%{buildroot}%{_datadir}"
+export XDG_DATA_HOME=$(mktemp -d)
+# Keep KDE activity-manager data outside the RPM staging tree.
 export QT_QPA_PLATFORM=xcb QT_QUICK_BACKEND=software QT_QPA_PLATFORMTHEME=generic QT_NO_XDG_DESKTOP_PORTAL=1 QT_FORCE_STDERR_LOGGING=1
 export XDG_CURRENT_DESKTOP=KDE QT_LOGGING_RULES='*.warning=true;*.critical=true'
 export ASPIRATEUR_WIDGET_SMOKE_TEST=1
