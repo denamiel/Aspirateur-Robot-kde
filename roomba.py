@@ -170,11 +170,17 @@ def phase_label(state):
 APP_ID = "aspirateur-robot-kde"
 
 def configure_application(app):
+    from PySide6.QtCore import QStandardPaths
     from PySide6.QtGui import QIcon
     app.setApplicationName(APP_ID)
     app.setApplicationDisplayName("Aspirateur Robot KDE")
     app.setDesktopFileName(APP_ID)
-    app.setWindowIcon(QIcon.fromTheme(APP_ID))
+    icon = QIcon.fromTheme(APP_ID)
+    if icon.isNull():
+        path = QStandardPaths.locate(QStandardPaths.StandardLocation.GenericDataLocation, f"icons/hicolor/scalable/apps/{APP_ID}.svg")
+        if path:
+            icon = QIcon(path)
+    app.setWindowIcon(icon)
 
 def gui():
     try:
