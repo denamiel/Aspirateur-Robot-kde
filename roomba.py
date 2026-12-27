@@ -167,6 +167,15 @@ def phase_label(state):
     p=state.get("phase")
     return PHASES.get(p, "État non reçu" if p is None else f"État : {p}")
 
+APP_ID = "aspirateur-robot-kde"
+
+def configure_application(app):
+    from PySide6.QtGui import QIcon
+    app.setApplicationName(APP_ID)
+    app.setApplicationDisplayName("Aspirateur Robot KDE")
+    app.setDesktopFileName(APP_ID)
+    app.setWindowIcon(QIcon.fromTheme(APP_ID))
+
 def gui():
     try:
         from PySide6.QtCore import Qt, QObject, Signal, QThread, Slot
@@ -234,7 +243,7 @@ def gui():
             if self.thread is not None:
                 self.message.setText("Attends la fin de la connexion avant de fermer.");event.ignore()
             else:event.accept()
-    app=QApplication(sys.argv);p=Panel();p.show();return app.exec()
+    app=QApplication(sys.argv);configure_application(app);p=Panel();p.show();return app.exec()
 
 def main():
     parser=argparse.ArgumentParser(description="Panneau local Roomba i7")
