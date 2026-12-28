@@ -6,8 +6,6 @@ from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM","offscreen")
 from PySide6.QtWidgets import QApplication,QMessageBox
-from PySide6.QtTest import QTest
-from PySide6.QtCore import Qt
 import roomba
 
 class TestPanel(unittest.TestCase):
@@ -19,7 +17,7 @@ class TestPanel(unittest.TestCase):
         deadline=time.monotonic()+4
         while panel.thread is not None and time.monotonic()<deadline:
             self.app.processEvents()
-            QTest.qWait(10)
+            time.sleep(.01)
         self.assertIsNone(panel.thread)
 
     def test_native_buttons_require_manual_refresh_after_unknown_result(self):
@@ -35,14 +33,14 @@ class TestPanel(unittest.TestCase):
                 self.wait_idle(panel)
                 self.assertTrue(panel.buttons["pause"].isEnabled())
                 self.assertEqual(calls,[(None,False)])
-                QTest.mouseClick(panel.buttons["pause"],Qt.MouseButton.LeftButton)
+                panel.buttons["pause"].click()
                 self.wait_idle(panel)
                 self.assertFalse(panel.buttons["pause"].isEnabled())
                 self.assertTrue(panel.refresh.isEnabled())
                 self.assertIn("non confirmé",panel.message.text())
                 self.assertEqual(panel.status.text(),"État non vérifié")
                 self.assertEqual(calls,[(None,False),("pause",True)])
-                QTest.mouseClick(panel.refresh,Qt.MouseButton.LeftButton)
+                panel.refresh.click()
                 self.wait_idle(panel)
                 self.assertTrue(panel.buttons["pause"].isEnabled())
                 self.assertEqual(calls,[(None,False),("pause",True),(None,True)])
