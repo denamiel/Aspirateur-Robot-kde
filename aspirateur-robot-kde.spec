@@ -1,8 +1,8 @@
-%global commit d43b7dd77947e4a067f81117b3b95e6661691b17
+%global commit ad7cb3542440b356883e570bd8dd08f5db3de367
 
 Name:           aspirateur-robot-kde
 Version:        0.1.0
-Release:        0.2.rc2%{?dist}
+Release:        0.3.rc3%{?dist}
 Summary:        Panneau local Qt/KDE pour aspirateur robot compatible Roomba i7
 License:        MIT
 URL:            https://github.com/denamiel/Aspirateur-Robot-kde
@@ -13,6 +13,7 @@ BuildRequires:  python3-pyside6
 BuildRequires:  desktop-file-utils
 BuildRequires:  hicolor-icon-theme
 BuildRequires:  qt6-qtsvg
+BuildRequires:  openssl
 Requires:       python3-pyside6
 Requires:       libsecret
 Requires:       hicolor-icon-theme
@@ -36,7 +37,8 @@ install -Dpm 0644 aspirateur-robot-kde.desktop %{buildroot}%{_datadir}/applicati
 install -Dpm 0644 aspirateur-robot-kde.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/%{name}.svg
 
 %check
-%{python3} -B -m unittest -v test_roomba.py
+%{python3} -B -m unittest -v test_roomba.py test_audit.py
+QT_QPA_PLATFORM=offscreen %{python3} -B -m unittest -v test_gui.py
 desktop-file-validate aspirateur-robot-kde.desktop
 XDG_DATA_DIRS=%{buildroot}%{_datadir}:%{_datadir} QT_QPA_PLATFORM=offscreen %{python3} -B -c 'from PySide6.QtWidgets import QApplication, QWidget; from PySide6.QtGui import QIcon; from roomba import configure_application; app=QApplication([]); QIcon.setThemeSearchPaths(["%{buildroot}%{_datadir}/icons"]+QIcon.themeSearchPaths()); QIcon.setThemeName("hicolor"); configure_application(app); assert app.desktopFileName()=="aspirateur-robot-kde", app.desktopFileName(); assert not app.windowIcon().pixmap(32,32).isNull(), "Icône SVG non rendue"; w=QWidget(); w.show(); app.processEvents(); w.close()'
 
@@ -48,6 +50,8 @@ XDG_DATA_DIRS=%{buildroot}%{_datadir}:%{_datadir} QT_QPA_PLATFORM=offscreen %{py
 %{_datadir}/icons/hicolor/scalable/apps/%{name}.svg
 
 %changelog
+* Mon Dec 28 2026 Aspirateur Robot KDE contributors - 0.1.0-0.3.rc3
+- Épinglage TLS avant MQTT, verrou partagé et blocage interprocessus des commandes incertaines.
 * Sun Dec 27 2026 Aspirateur Robot KDE contributors - 0.1.0-0.2.rc2
 - Associer la fenêtre Wayland au lanceur KDE, ajouter une icône SVG et tester son chargement.
 
