@@ -1,4 +1,4 @@
-import json,socket,threading,unittest
+import contextlib,json,socket,threading,unittest
 from unittest.mock import patch,MagicMock
 import roomba as r
 
@@ -28,11 +28,11 @@ class Tests(unittest.TestCase):
         connection={"blid":"fake-id","password":"fake-password","ip":"192.168.1.40","sku":"i7"}
         tls=MagicMock();tls.wrap_socket.return_value=client
         try:
-            with patch.object(r,"get_credentials",return_value=connection),patch.object(r,"discover",return_value=("192.168.1.40","Aspirateur")),patch.object(r.ssl,"SSLContext",return_value=tls),patch.object(r.socket,"create_connection",return_value=client):
+            with patch.object(r,"operation_lock",side_effect=contextlib.nullcontext),patch.object(r,"read_pin",return_value="a"*64),patch.object(r,"pending_exists",return_value=False),patch.object(r,"mark_pending"),patch.object(r,"clear_pending"),patch.object(r,"peer_fingerprint",return_value="a"*64),patch.object(r,"get_credentials",return_value=connection),patch.object(r,"discover",return_value=("192.168.1.40","Aspirateur")),patch.object(r.ssl,"SSLContext",return_value=tls),patch.object(r.socket,"create_connection",return_value=client):
                 if auth:
                     with self.assertRaises(r.RobotError):r.run_operation(action)
                 else:
-                    name,state,notice=r.run_operation(action);self.assertEqual(name,"Aspirateur");self.assertEqual(state["batPct"],100);self.assertIn("confirmé" if action and expect else "actualisé" if not action else "déjà",notice)
+                    name,state,notice=r.run_operation(action);self.assertEqual(name,"Aspirateur");self.assertEqual(state["batPct"],100);self.assertIn("observé" if action and expect else "actualisé" if not action else "déjà",notice)
             t.join(6);self.assertFalse(t.is_alive());self.assertEqual(errors,[]);self.assertEqual(commands,expect)
         finally:client.close()
     def test_read_only(self):self.simulate(None,[{"batPct":100,"cleanMissionStatus":{"phase":"charge","cycle":"none","error":0}}],[])

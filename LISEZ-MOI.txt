@@ -25,13 +25,16 @@ UTILISER
 • Le retour à la base met d'abord en pause un nettoyage en cours.
 • Une commande envoyée n'est pas forcément exécutée : le panneau distingue
   envoi et changement d'état confirmé.
-• Le firmware du i7 présente un certificat TLS autosigné. La connexion
-  locale vérifie l'identifiant et le modèle découverts du robot avant de
-  s'authentifier, mais ne valide pas le certificat à l'aide d'une autorité
-  publique. Utilise exclusivement ton réseau local de confiance.
+• Le certificat TLS autosigné doit être épinglé avant toute requête MQTT.
+  Consulte la procédure de vérification indépendante et d'enregistrement
+  dans README.md. Aucune clé ne sera envoyée si l'empreinte manque ou diffère.
+  La simple lecture de l'empreinte n'atteste pas l'identité du robot.
+• Après une commande non confirmée, les deux interfaces restent bloquées
+  jusqu'à une actualisation manuelle authentifiée et vérification physique.
 • Ne publie pas le port MQTT du robot sur Internet.
-• MQTT n'accepte qu'une connexion locale simultanée : ferme l'application
-  iRobot si nécessaire. Le panneau se déconnecte après chaque opération.
+• Un verrou commun empêche le panneau, le widget et la CLI de se gêner.
+  Les autres clients MQTT locaux ne sont pas concernés par ce verrou.
+  Le panneau se déconnecte après chaque opération.
 
 DÉSINSTALLER
 rm -f -- "$HOME/.local/share/applications/tress-roomba.desktop"
