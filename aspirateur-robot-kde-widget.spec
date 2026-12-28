@@ -1,9 +1,9 @@
-%global commit 2f719ed684b75c46942ea73d0b3ca4d191564c8b
+%global commit 87cd5a4f9de03175ee8c0a9bc1ef7f4c1074e3f7
 %global appletid org.denamiel.aspirateurrobot
 
 Name:           aspirateur-robot-kde-widget
 Version:        0.1.0
-Release:        0.2.rc2%{?dist}
+Release:        0.3.rc3%{?dist}
 Summary:        Widget Plasma 6 pour Aspirateur Robot KDE
 License:        MIT
 URL:            https://github.com/denamiel/Aspirateur-Robot-kde
@@ -81,6 +81,8 @@ bash widget/tests/test_plasma_viewer_glass.sh "%{buildroot}%{_datadir}/plasma/pl
 %{_datadir}/plasma/plasmoids/%{appletid}/
 
 %changelog
+* Mon Dec 28 2026 Aspirateur Robot KDE contributors - 0.1.0-0.3.rc3
+- Présentation plus compacte ; détails et erreurs dans l’infobulle Actualiser.
 * Mon Dec 28 2026 Aspirateur Robot KDE contributors - 0.1.0-0.2.rc2
 - Verre dépoli réglable, fond natif et repli logiciel ; aucun changement du moteur.
 * Sun Dec 27 2026 Aspirateur Robot KDE contributors - 0.1.0-0.1.rc1
