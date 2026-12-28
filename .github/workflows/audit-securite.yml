@@ -26,7 +26,7 @@ jobs:
           mkdir -p "$topdir/SOURCES"
           source=$(sed -n 's/^%global commit //p' aspirateur-robot-kde.spec)
           test "$source" = "$(sed -n 's/^%global commit //p' aspirateur-robot-kde-widget.spec)"
-          git archive --format=tar --prefix="Aspirateur-Robot-kde-$source/" "$source" | gzip > "$topdir/SOURCES/Aspirateur-Robot-kde-$source.tar.gz"
+          git -c safe.directory="$PWD" archive --format=tar --prefix="Aspirateur-Robot-kde-$source/" "$source" | gzip > "$topdir/SOURCES/Aspirateur-Robot-kde-$source.tar.gz"
           rpmbuild -bb --define "_topdir $topdir" aspirateur-robot-kde.spec
           rpmbuild -bb --define "_topdir $topdir" aspirateur-robot-kde-widget.spec
           dnf -y install "$topdir/RPMS/noarch/aspirateur-robot-kde-0.1.0-0.3.rc3.fc45.noarch.rpm" "$topdir/RPMS/x86_64/aspirateur-robot-kde-widget-0.1.0-0.5.rc5.fc45.x86_64.rpm"
