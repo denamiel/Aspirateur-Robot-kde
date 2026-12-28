@@ -81,6 +81,27 @@ instrument += """
                         console.info("ASPIRATEUR_QA configuration true")
                     object.destroy()
                 }
+                if (refreshButton.detailText===controller.message)
+                    console.info("ASPIRATEUR_QA tooltip true")
+                compactLayoutTest.start()
+            }
+        }
+        Timer {
+            id: compactLayoutTest
+            interval: 500; repeat: true; property int phase: 0; property real initialHeight:0
+            onTriggered: {
+                if (phase===0) {
+                    initialHeight=cardWrapper.Layout.minimumHeight
+                    if (initialHeight>=view.implicitHeight && view.children.length>0)
+                        console.info("ASPIRATEUR_QA compact true",initialHeight)
+                    view.request("start","Démarrer")
+                    phase=1
+                } else if (phase===1) {
+                    if (cardWrapper.Layout.minimumHeight>initialHeight && view.requestedAction==="start")
+                        console.info("ASPIRATEUR_QA confirmation true",cardWrapper.Layout.minimumHeight)
+                    view.requestedAction=""
+                    stop()
+                }
             }
         }
 """

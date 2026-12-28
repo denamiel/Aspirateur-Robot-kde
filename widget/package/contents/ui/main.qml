@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls as QQC2
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PC
@@ -54,11 +55,11 @@ PlasmoidItem {
         readonly property bool glassReady: glass.ready
         readonly property int padding: glassReady ? Kirigami.Units.largeSpacing : 0
         Layout.minimumWidth: Kirigami.Units.gridUnit * 13 + 2 * padding
-        Layout.minimumHeight: Kirigami.Units.gridUnit * 11 + 2 * padding
+        Layout.minimumHeight: view.implicitHeight + 2 * padding
         Layout.preferredWidth: Kirigami.Units.gridUnit * 17 + 2 * padding
-        Layout.preferredHeight: Kirigami.Units.gridUnit * 14 + 2 * padding
+        Layout.preferredHeight: Math.max(view.implicitHeight, Kirigami.Units.gridUnit * 10) + 2 * padding
         implicitWidth: Kirigami.Units.gridUnit * 17 + 2 * padding
-        implicitHeight: Kirigami.Units.gridUnit * 14 + 2 * padding
+        implicitHeight: Math.max(view.implicitHeight, Kirigami.Units.gridUnit * 10) + 2 * padding
         FrostedBackground {
             id: glass
             anchors.fill: parent
@@ -103,8 +104,13 @@ PlasmoidItem {
                     }
                 }
                 PC.ToolButton {
-                    icon.name: "view-refresh"
+                    id: refreshButton
+                    readonly property string detailText: controller.message
+                    icon.name: !controller.available && !controller.busy ? "dialog-warning" : "view-refresh"
                     Accessible.name: "Actualiser"
+                    Accessible.description: detailText
+                    QQC2.ToolTip.visible: hovered
+                    QQC2.ToolTip.text: detailText ? "Actualiser — " + detailText : "Actualiser"
                     enabled: !controller.busy
                     onClicked: controller.refresh()
                 }
@@ -165,12 +171,6 @@ PlasmoidItem {
                     }
                 }
                 PC.Button { text: "Annuler"; onClicked: view.requestedAction = "" }
-            }
-            PC.Label {
-                Layout.fillWidth: true
-                text: controller.message
-                wrapMode: Text.Wrap
-                opacity: 0.8
             }
             Item { Layout.fillHeight: true }
         }
