@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Panneau local Roomba i7. Aucun accès cloud, aucune commande automatique."""
-import argparse, fcntl, hashlib, hmac, ipaddress, json, os, secrets, socket, ssl, stat, struct, subprocess, sys, time
+import argparse, fcntl, hashlib, hmac, ipaddress, json, os, queue, secrets, socket, ssl, stat, struct, subprocess, sys, threading, time
 from contextlib import contextmanager
 from pathlib import Path
 from datetime import datetime
@@ -508,24 +508,17 @@ def configure_application(app):
 
 def create_panel():
     try:
-        from PySide6.QtCore import Qt, QObject, Signal, QThread, Slot
+        from PySide6.QtCore import Qt, QTimer
         from PySide6.QtGui import QIcon
         from PySide6.QtWidgets import QApplication,QWidget,QLabel,QPushButton,QProgressBar,QGridLayout,QVBoxLayout,QHBoxLayout,QMessageBox
     except ImportError:
         print("PySide6 est nécessaire au panneau KDE. Installe le paquet Fedora python3-pyside6.",file=sys.stderr)
         raise
-    class Worker(QObject):
-        done=Signal(object);failed=Signal(str)
-        def __init__(self,action,manual_refresh):super().__init__();self.action=action;self.manual_refresh=manual_refresh
-        @Slot()
-        def work(self):
-            try:self.done.emit(run_operation(self.action,manual_refresh=self.manual_refresh))
-            except RobotError as e:self.failed.emit(str(e))
-            except Exception:self.failed.emit("Erreur inattendue. Aucune relance automatique.")
     class Panel(QWidget):
         def __init__(self):
             super().__init__();self.setWindowTitle("Aspirateur Robot KDE");self.resize(510,290)
-            self.state={};self.thread=None;self.worker=None
+            self.state={};self.thread=None;self.results=None
+            self.poll=QTimer(self);self.poll.setInterval(25);self.poll.timeout.connect(self.finished)
             l=QVBoxLayout(self);l.setSpacing(12);l.setContentsMargins(20,18,20,16)
             heading=QHBoxLayout();title=QLabel("Roomba i7");f=title.font();f.setPointSize(f.pointSize()+7);f.setBold(True);title.setFont(f)
             heading.addWidget(title);heading.addStretch();self.refresh=QPushButton("Actualiser");self.refresh.setIcon(QIcon.fromTheme("view-refresh"));heading.addWidget(self.refresh);l.addLayout(heading)
@@ -549,12 +542,17 @@ def create_panel():
             if self.thread is not None:return
             if action and QMessageBox.question(self,"Confirmer l’action",f"{ACTIONS[action]} le Roomba ?",
                 QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)!=QMessageBox.StandardButton.Yes:return
-            self.message.setText("Connexion au robot…");self.thread=QThread();self.worker=Worker(action,manual_refresh);self.worker.moveToThread(self.thread)
-            self.thread.started.connect(self.worker.work);self.worker.done.connect(self.result);self.worker.failed.connect(self.error)
-            self.worker.done.connect(self.thread.quit);self.worker.failed.connect(self.thread.quit)
-            self.thread.finished.connect(self.worker.deleteLater);self.thread.finished.connect(self.finished)
-            self.thread.start();self.enable()
-        @Slot(object)
+            self.message.setText("Connexion au robot…")
+            # The worker owns no QObject. It only returns a plain Python
+            # result; QTimer consumes it after the thread has fully exited.
+            results=queue.Queue(maxsize=1)
+            self.results=results
+            def work():
+                try:results.put(("result",run_operation(action,manual_refresh=manual_refresh)))
+                except RobotError as e:results.put(("error",str(e)))
+                except Exception:results.put(("error","Erreur inattendue. Aucune relance automatique."))
+            self.thread=threading.Thread(target=work,name="aspirateur-operation")
+            self.thread.start();self.poll.start();self.enable()
         def result(self,r):
             name,self.state,notice=r
             self.status.setText(f"{name} · {phase_label(self.state)}" if r.outcome!="unconfirmed" else "État non vérifié")
@@ -563,12 +561,21 @@ def create_panel():
             err=self.state.get("error");binfull=self.state.get("binFull")
             self.details.setText("Bac : "+("plein" if binfull else "non plein" if binfull is False else "non renseigné")+"  •  "+("Défaut : aucun" if err==0 else f"Code défaut : {err}" if err is not None else "Défaut : non renseigné"))
             self.message.setText(notice+"  "+datetime.now().strftime("%H:%M:%S"))
-        @Slot(str)
         def error(self,message):
             self.state={};self.bat.reset();self.status.setText("État non vérifié");self.details.setText("—");self.message.setText(message)
-        @Slot()
         def finished(self):
-            t=self.thread;self.thread=None;self.worker=None;t.deleteLater();self.enable()
+            if self.thread is None or self.thread.is_alive():return
+            self.thread.join()
+            self.poll.stop()
+            results=self.results
+            self.thread=None;self.results=None
+            try:
+                kind,value=results.get_nowait()
+                if kind=="result":self.result(value)
+                else:self.error(value)
+            except queue.Empty:
+                self.error("Connexion interrompue. Aucune relance automatique.")
+            finally:self.enable()
         def closeEvent(self,event):
             if self.thread is not None:
                 self.message.setText("Attends la fin de la connexion avant de fermer.");event.ignore()

@@ -6,6 +6,8 @@ from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM","offscreen")
 from PySide6.QtWidgets import QApplication,QMessageBox
+from PySide6.QtTest import QTest
+from PySide6.QtCore import Qt
 import roomba
 
 class TestPanel(unittest.TestCase):
@@ -17,7 +19,7 @@ class TestPanel(unittest.TestCase):
         deadline=time.monotonic()+4
         while panel.thread is not None and time.monotonic()<deadline:
             self.app.processEvents()
-            time.sleep(.01)
+            QTest.qWait(10)
         self.assertIsNone(panel.thread)
 
     def test_native_buttons_require_manual_refresh_after_unknown_result(self):
@@ -33,17 +35,24 @@ class TestPanel(unittest.TestCase):
                 self.wait_idle(panel)
                 self.assertTrue(panel.buttons["pause"].isEnabled())
                 self.assertEqual(calls,[(None,False)])
-                panel.buttons["pause"].click()
+                QTest.mouseClick(panel.buttons["pause"],Qt.MouseButton.LeftButton)
                 self.wait_idle(panel)
                 self.assertFalse(panel.buttons["pause"].isEnabled())
                 self.assertTrue(panel.refresh.isEnabled())
                 self.assertIn("non confirmé",panel.message.text())
                 self.assertEqual(panel.status.text(),"État non vérifié")
                 self.assertEqual(calls,[(None,False),("pause",True)])
-                panel.refresh.click()
+                QTest.mouseClick(panel.refresh,Qt.MouseButton.LeftButton)
                 self.wait_idle(panel)
                 self.assertTrue(panel.buttons["pause"].isEnabled())
                 self.assertEqual(calls,[(None,False),("pause",True),(None,True)])
+                # Stress the formerly crashing thread-completion boundary
+                # using rapid real Qt button signals and nested event waits.
+                for _ in range(30):
+                    panel.refresh.click()
+                    self.wait_idle(panel)
+                    self.assertTrue(panel.buttons["pause"].isEnabled())
+                self.assertEqual(len(calls),33)
             finally:
                 self.wait_idle(panel);panel.close()
 
