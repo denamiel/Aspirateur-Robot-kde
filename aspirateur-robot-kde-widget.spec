@@ -1,4 +1,4 @@
-%global commit 0db5e0126b909d1f946df603dd2c27f0f5b145ae
+%global commit 4f7122ac7d495e70d6c98696e03483daf5d5f809
 %global appletid org.denamiel.aspirateurrobot
 
 Name:           aspirateur-robot-kde-widget
