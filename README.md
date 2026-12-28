@@ -13,6 +13,39 @@ sudo dnf install aspirateur-robot-kde
 
 Ouvrir « Aspirateur Robot KDE » dans le menu KDE. L'application utilise une clé locale existante dans le trousseau KDE ; aucun secret n'est inclus dans ce dépôt. Les mises à jour passent par DNF. Pour une installation manuelle ou les prérequis de connexion, consulter `LISEZ-MOI.txt`.
 
+### Transition d’une installation manuelle vers le RPM
+
+**Avant d’utiliser la version sécurisée**, ferme l’ancien panneau et retire
+son ancien lanceur personnel si tu avais utilisé `Installer.sh`. Le lanceur
+personnel de même nom peut masquer celui du RPM ; une mise à jour DNF ne
+remplace pas les fichiers de ton dossier personnel. L’ancienne copie ne
+vérifie pas le certificat TLS. Le nouveau lanceur système utilise le chemin
+absolu `/usr/bin/aspirateur-robot-kde`.
+
+Depuis les sources de cette version, la vérification suivante ne modifie rien :
+
+```bash
+python3 Migrer-vers-RPM.py
+```
+
+Si une ancienne installation est détectée, après avoir fermé son panneau,
+tu peux mettre les fichiers connus de côté dans une sauvegarde privée :
+
+```bash
+python3 Migrer-vers-RPM.py --mettre-de-cote
+```
+
+Le programme affiche le chemin de sauvegarde ; il ne touche ni à la clé KDE,
+ni à l’empreinte TLS, ni aux autres configurations. Ne relance pas le code
+ancien sauvegardé. Si le RPM est déjà installé, les mêmes deux commandes
+sont disponibles via `/usr/bin/aspirateur-robot-kde-migration` (ajoute
+`--mettre-de-cote` uniquement pour effectuer le déplacement). En cas de lien
+symbolique ou de lanceur dans un dossier XDG personnalisé, le script refuse
+une migration automatique ; examine le fichier indiqué. Après installation,
+ouvre `/usr/bin/aspirateur-robot-kde` et procède à l’enrôlement ci-dessous.
+`Installer.sh` refuse désormais de créer une copie personnelle si le paquet
+système est installé.
+
 ## Certificat TLS du robot : configuration de sécurité (RC3)
 
 Le robot i7 utilise un certificat autosigné. Le programme ne transmet plus
@@ -71,6 +104,8 @@ Le moteur partagé utilise un verrou de session pour empêcher simultanément
 le dialogue Qt, le widget et les commandes CLI d’ouvrir une seconde connexion
 MQTT. Il ne contrôle pas les logiciels externes (Home Assistant, iRobot, autre
 ordinateur). Ferme ou suspend les autres clients MQTT locaux si nécessaire.
+Le verrou attend au plus deux secondes avant de refuser une demande non
+envoyée ; cette attente ne répète jamais une commande MQTT.
 
 ## Validation
 

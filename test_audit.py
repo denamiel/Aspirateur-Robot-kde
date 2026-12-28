@@ -312,15 +312,27 @@ class SecurityTests(unittest.TestCase):
                 with self.assertRaisesRegex(r.RobotError,"autre connexion"):r.run_operation()
                 credentials.assert_not_called()
                 stream=io.StringIO()
-                backend={"run_operation":r.run_operation,"phase_label":r.phase_label,"RobotError":r.RobotError}
+                backend={"run_operation":r.run_operation,"phase_label":r.phase_label,"RobotError":r.RobotError,"OperationNotSent":r.OperationNotSent}
                 with patch.object(helper.runpy,"run_path",return_value=backend),contextlib.redirect_stdout(stream):
-                    self.assertEqual(helper.main([]),1)
-                self.assertIn("autre connexion",json.loads(stream.getvalue())["message"])
+                    self.assertEqual(helper.main(["--action","pause"]),1)
+                output=json.loads(stream.getvalue())
+                self.assertIn("autre connexion",output["message"])
+                self.assertEqual(output["outcome"],"not_sent")
                 credentials.assert_not_called()
         finally:
             proc.communicate(input="release\n",timeout=5)
         self.assertEqual(proc.returncode,0)
         with r.operation_lock():pass  # reusable after previous process exits
+
+    def test_short_competing_operation_releases_lock_before_deadline(self):
+        script="from roomba import operation_lock; import time\nwith operation_lock():\n print('locked',flush=True); time.sleep(.35)"
+        proc=subprocess.Popen([sys.executable,"-B","-c",script],stdout=subprocess.PIPE,text=True)
+        try:
+            self.assertEqual(proc.stdout.readline().strip(),"locked")
+            with r.operation_lock(): pass
+        finally:
+            proc.communicate(timeout=5)
+        self.assertEqual(proc.returncode,0)
 
     def test_legacy_widget_lock_does_not_deadlock_new_backend(self):
         import fcntl

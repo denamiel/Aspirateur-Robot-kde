@@ -37,7 +37,9 @@ def main(argv=None):
             message = str(exc)
         else:
             message = "Connexion indisponible. Aucune relance automatique."
-        output = {"ok": False, "message": message, "outcome": "not_sent" if args.action is None else "unconfirmed"}
+        not_sent_type = backend.get("OperationNotSent") if "backend" in locals() else None
+        proved_not_sent = isinstance(not_sent_type, type) and isinstance(exc, not_sent_type)
+        output = {"ok": False, "message": message, "outcome": "not_sent" if args.action is None or proved_not_sent else "unconfirmed"}
     print(json.dumps(output, ensure_ascii=False))
     return 0 if output.get("ok") else 1
 

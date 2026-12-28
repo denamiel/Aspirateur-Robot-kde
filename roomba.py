@@ -17,6 +17,9 @@ RETURNING = {"hmUsrDock", "hmMidMsn", "hmPostMsn"}
 class RobotError(Exception):
     pass
 
+class OperationNotSent(RobotError):
+    """The local operation could not start; no connection or command attempted."""
+
 class OperationResult:
     # Keep the three-value iterable for an already-installed legacy widget.
     # On uncertainty, state contains no old phase or battery.
@@ -28,7 +31,7 @@ class OperationResult:
 
 
 @contextmanager
-def operation_lock():
+def operation_lock(wait_seconds=2.0):
     # Separate from the legacy widget-only lock, so an old helper that loads
     # the new backend cannot deadlock on its own outer lock.
     runtime = os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}"
@@ -37,20 +40,28 @@ def operation_lock():
         directory = os.open(runtime, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
         info = os.fstat(directory)
         if info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) & 0o077:
-            raise RobotError("Répertoire de session non privé. Aucune connexion ouverte.")
+            raise OperationNotSent("Répertoire de session non privé. Aucune connexion ouverte.")
         fd = os.open("aspirateur-robot-kde-operation.lock",
                      os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK, 0o600, dir_fd=directory)
         info = os.fstat(fd)
         if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o600:
-            raise RobotError("Verrou de session invalide. Aucune connexion ouverte.")
-        try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            raise RobotError("Une autre connexion Aspirateur Robot KDE est en cours. Attends sa fin et actualise.") from None
+            raise OperationNotSent("Verrou de session invalide. Aucune connexion ouverte.")
+        # Wait only for the local lock, before discovery or any traffic.
+        # There is no retry/replay of a command once it may have been sent.
+        deadline = time.monotonic() + min(2.0, max(0.0, wait_seconds))
+        while True:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise OperationNotSent("Une autre connexion Aspirateur Robot KDE est en cours. Aucune commande envoyée ; attends sa fin et actualise.") from None
+                time.sleep(min(0.05, remaining))
     except OSError:
         if fd is not None: os.close(fd)
         if directory is not None: os.close(directory)
-        raise RobotError("Verrou de session indisponible. Aucune connexion ouverte.") from None
+        raise OperationNotSent("Verrou de session indisponible. Aucune connexion ouverte.") from None
     except BaseException:
         if fd is not None: os.close(fd)
         if directory is not None: os.close(directory)

@@ -33,11 +33,12 @@ La clé de connexion reste dans le trousseau de la session utilisateur.
 
 %install
 install -Dpm 0755 roomba.py %{buildroot}%{_bindir}/%{name}
+install -Dpm 0755 Migrer-vers-RPM.py %{buildroot}%{_bindir}/%{name}-migration
 install -Dpm 0644 aspirateur-robot-kde.desktop %{buildroot}%{_datadir}/applications/%{name}.desktop
 install -Dpm 0644 aspirateur-robot-kde.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/%{name}.svg
 
 %check
-%{python3} -B -m unittest -v test_roomba.py test_audit.py
+%{python3} -B -m unittest -v test_roomba.py test_audit.py test_migration.py
 QT_QPA_PLATFORM=offscreen PYTHONFAULTHANDLER=1 %{python3} -B -m unittest -v test_gui.py
 desktop-file-validate aspirateur-robot-kde.desktop
 XDG_DATA_DIRS=%{buildroot}%{_datadir}:%{_datadir} QT_QPA_PLATFORM=offscreen %{python3} -B -c 'from PySide6.QtWidgets import QApplication, QWidget; from PySide6.QtGui import QIcon; from roomba import configure_application; app=QApplication([]); QIcon.setThemeSearchPaths(["%{buildroot}%{_datadir}/icons"]+QIcon.themeSearchPaths()); QIcon.setThemeName("hicolor"); configure_application(app); assert app.desktopFileName()=="aspirateur-robot-kde", app.desktopFileName(); assert not app.windowIcon().pixmap(32,32).isNull(), "Icône SVG non rendue"; w=QWidget(); w.show(); app.processEvents(); w.close()'
@@ -46,6 +47,7 @@ XDG_DATA_DIRS=%{buildroot}%{_datadir}:%{_datadir} QT_QPA_PLATFORM=offscreen %{py
 %license LICENSE
 %doc README.md LISEZ-MOI.txt
 %{_bindir}/%{name}
+%{_bindir}/%{name}-migration
 %{_datadir}/applications/%{name}.desktop
 %{_datadir}/icons/hicolor/scalable/apps/%{name}.svg
 

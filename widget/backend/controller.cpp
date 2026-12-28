@@ -49,7 +49,10 @@ public:
             const bool known = inFlightAction ? (outcome == QStringLiteral("observed") || outcome == QStringLiteral("already")) : outcome == QStringLiteral("read");
             if (!known || exitCode != 0 || !o.value("ok").toBool()) {
                 if (outcome == QStringLiteral("unconfirmed")) manualRequired = true;
-                fail(o.value("message").toString(tr("État du robot non vérifié.")));
+                // A proven local refusal precedes any command attempt. Do
+                // not lift an existing uncertainty lock, but do not create
+                // a new one for this unsent request either.
+                fail(o.value("message").toString(tr("État du robot non vérifié.")), outcome != QStringLiteral("not_sent"));
                 return;
             }
             robotName = o.value("name").toString(tr("Aspirateur"));
@@ -105,9 +108,9 @@ private:
         process.start();
         timer.start();
     }
-    void fail(const QString &text) {
+    void fail(const QString &text, bool markActionUncertain = true) {
         valid = false;
-        if (inFlightAction) manualRequired = true;
+        if (inFlightAction && markActionUncertain) manualRequired = true;
         charge = -1;
         robotStatus = tr("État non vérifié");
         detail = text;

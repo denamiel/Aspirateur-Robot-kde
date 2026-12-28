@@ -9,7 +9,11 @@ INSTALLER (sans sudo)
 1. Extrais l'archive dans un dossier de ton choix.
 2. Ouvre un terminal dans le dossier extrait, puis exécute :
    bash Installer.sh
-3. Dans le menu des applications KDE, recherche « Roomba – Pilotage local ».
+3. Dans le menu des applications KDE, recherche « Aspirateur Robot KDE ».
+
+Ne superpose pas une installation manuelle et un paquet RPM : consulte
+la procédure de migration dans README.md. Pour vérifier ou mettre de côté
+une ancienne installation, utilise Migrer-vers-RPM.py (sans sudo).
 
 PySide6 est requis (il est normalement déjà disponible avec Mirivue KDE).
 Si nécessaire : sudo dnf install python3-pyside6
@@ -37,9 +41,9 @@ UTILISER
   Le panneau se déconnecte après chaque opération.
 
 DÉSINSTALLER
-rm -f -- "$HOME/.local/share/applications/tress-roomba.desktop"
-rm -f -- "$HOME/.local/share/tress-roomba/roomba.py"
-rmdir -- "$HOME/.local/share/tress-roomba"
+Pour une ancienne installation manuelle, mise de côté réversible :
+python3 Migrer-vers-RPM.py --mettre-de-cote
+Pour une installation RPM : sudo dnf remove aspirateur-robot-kde
 
 La désinstallation ne supprime pas la clé de connexion KDE.
 Pour supprimer cette clé spécifique (rend l'accès impossible sans nouvel
