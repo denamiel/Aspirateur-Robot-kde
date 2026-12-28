@@ -587,7 +587,8 @@ def gui():
 def main():
     parser=argparse.ArgumentParser(description="Panneau local Roomba i7")
     group=parser.add_mutually_exclusive_group()
-    group.add_argument("--status",action="store_true",help="Lire l’état sans interface et sans commande")
+    group.add_argument("--status",action="store_true",help="Lire l’état sans interface ni commande ; ne lève pas une incertitude")
+    group.add_argument("--actualiser-manuellement",action="store_true",help="Après vérification physique, relire l’état et lever une incertitude précédente")
     group.add_argument("--empreinte-tls",action="store_true",help="Afficher l’empreinte présentée sans envoyer la clé MQTT")
     group.add_argument("--enregistrer-empreinte",metavar="SHA256",help="Enregistrer une empreinte préalablement vérifiée par une voie indépendante")
     parser.add_argument("--remplacer-empreinte",action="store_true",help="Autoriser explicitement le renouvellement d’une empreinte existante")
@@ -602,9 +603,9 @@ def main():
             else:print("Empreinte TLS vérifiée par comparaison et enregistrée. Aucune clé ni commande envoyée.")
             return 0
         except RobotError as e:print(e,file=sys.stderr);return 1
-    if args.status:
+    if args.status or args.actualiser_manuellement:
         try:
-            result=run_operation(manual_refresh=True)
+            result=run_operation(manual_refresh=args.actualiser_manuellement)
             name,state,notice=result
             if result.outcome=="unconfirmed": print(notice,file=sys.stderr); return 1
             print(json.dumps({"nom":name,"etat":phase_label(state),"donnees":state},ensure_ascii=False));return 0

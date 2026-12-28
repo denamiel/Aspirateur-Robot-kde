@@ -272,6 +272,26 @@ class SecurityTests(unittest.TestCase):
         r.collect_fields({"history":{"phase":"stop"}},state)
         self.assertEqual(state,{})
 
+    def test_cli_status_cannot_clear_pending_but_explicit_manual_read_can(self):
+        self.pin()
+        r.mark_pending(CREDENTIALS,"pause")
+        with patch.object(sys,"argv",["aspirateur-robot-kde","--status"]),patch.object(r.socket,"create_connection") as connect,contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(r.main(),1);connect.assert_not_called()
+        self.assertTrue(r.pending_exists(CREDENTIALS))
+        peer=self.peer()
+        with peer,patch.object(sys,"argv",["aspirateur-robot-kde","--actualiser-manuellement"]),patch.object(r.socket,"create_connection",return_value=peer.client),contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(r.main(),0)
+        self.assertEqual(peer.commands,[]);self.assertFalse(r.pending_exists(CREDENTIALS))
+
+    def test_default_widget_helper_read_never_clears_pending(self):
+        self.pin();r.mark_pending(CREDENTIALS,"pause")
+        backend={"run_operation":r.run_operation,"phase_label":r.phase_label,"RobotError":r.RobotError}
+        stream=io.StringIO()
+        with patch.object(helper.runpy,"run_path",return_value=backend),patch.object(r.socket,"create_connection") as connect,contextlib.redirect_stdout(stream):
+            self.assertEqual(helper.main([]),1);connect.assert_not_called()
+        self.assertTrue(r.pending_exists(CREDENTIALS))
+        self.assertEqual(json.loads(stream.getvalue())["outcome"],"unconfirmed")
+
     def test_partial_write_attempt_never_repeated(self):
         class Failing:
             attempts=0

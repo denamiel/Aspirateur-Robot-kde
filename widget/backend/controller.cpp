@@ -84,7 +84,7 @@ public:
             std::fflush(stderr);
         }
     }
-    Q_INVOKABLE void refresh() { start({}); }
+    Q_INVOKABLE void refresh() { start({"--manual-refresh"}); }
     Q_INVOKABLE void automaticRefresh() { if (!manualRequired) start({"--automatic"}); }
     Q_INVOKABLE void command(const QString &action) {
         if (!valid || !QStringList{"start","pause","resume","stop","dock"}.contains(action)) return;

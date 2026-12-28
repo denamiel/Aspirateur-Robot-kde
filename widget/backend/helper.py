@@ -25,11 +25,12 @@ def main(argv=None):
     group=parser.add_mutually_exclusive_group()
     group.add_argument("--action", choices=ACTIONS, help="Commande explicitement choisie")
     group.add_argument("--automatic",action="store_true",help="Lecture périodique sans levée du verrou d’incertitude")
+    group.add_argument("--manual-refresh",action="store_true",help="Actualisation explicite après vérification")
     args = parser.parse_args(argv)
     try:
         # Both the app/CLI and this helper enter the same locking backend.
         backend = runpy.run_path("/usr/bin/aspirateur-robot-kde")
-        output = handle(backend, args.action,manual_refresh=not args.automatic and args.action is None)
+        output = handle(backend, args.action,manual_refresh=args.manual_refresh)
     except Exception as exc:
         # Never disclose arbitrary exception messages (which could contain credentials).
         if "backend" in locals() and isinstance(exc, backend["RobotError"]):

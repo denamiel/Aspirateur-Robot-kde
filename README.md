@@ -64,8 +64,8 @@ retenues de l’abonnement ne confirment jamais une commande. En cas de résulta
 ambigu, aucune commande n’est répétée automatiquement et les commandes
 restent bloquées **dans les deux interfaces**, même après une interruption du
 processus. Vérifie physiquement le robot, puis clique sur Actualiser (ou
-exécute `aspirateur-robot-kde --status`) pour effectuer une nouvelle lecture
-authentifiée et lever le blocage. Une lecture périodique ne débloque rien.
+exécute `aspirateur-robot-kde --actualiser-manuellement`) pour effectuer une nouvelle lecture
+authentifiée et lever le blocage. Une lecture périodique ou la commande habituelle `--status` ne débloque rien.
 
 Le moteur partagé utilise un verrou de session pour empêcher simultanément
 le dialogue Qt, le widget et les commandes CLI d’ouvrir une seconde connexion
