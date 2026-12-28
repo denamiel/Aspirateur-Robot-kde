@@ -11,6 +11,7 @@ class RobotController : public QObject {
     Q_OBJECT
     Q_PROPERTY(bool busy READ busy NOTIFY changed)
     Q_PROPERTY(bool available READ available NOTIFY changed)
+    Q_PROPERTY(bool manualRefreshRequired READ manualRefreshRequired NOTIFY changed)
     Q_PROPERTY(int battery READ battery NOTIFY changed)
     Q_PROPERTY(QString name READ name NOTIFY changed)
     Q_PROPERTY(QString status READ status NOTIFY changed)
@@ -18,7 +19,7 @@ class RobotController : public QObject {
 public:
     explicit RobotController(QObject *parent = nullptr): QObject(parent) {
         timer.setSingleShot(true);
-        timer.setInterval(35000);
+        timer.setInterval(85000);
         connect(&timer, &QTimer::timeout, this, [this] {
             timedOut = true;
             process.kill();
@@ -35,7 +36,7 @@ public:
             timer.stop();
             active = false;
             if (timedOut || exitStatus != QProcess::NormalExit) {
-                fail(tr("Connexion interrompue ; vérifie le robot avant de réessayer."));
+                fail(inFlightAction ? tr("Connexion interrompue après demande de commande : résultat non confirmé. Vérifie le robot puis actualise manuellement.") : tr("Connexion interrompue ; actualise pour réessayer."));
                 return;
             }
             auto doc = QJsonDocument::fromJson(process.readAllStandardOutput());
@@ -44,8 +45,14 @@ public:
                 return;
             }
             const auto o = doc.object();
-            if (exitCode != 0 || !o.value("ok").toBool()) {
-                fail(o.value("message").toString(tr("État du robot non vérifié.")));
+            const auto outcome = o.value("outcome").toString();
+            const bool known = inFlightAction ? (outcome == QStringLiteral("observed") || outcome == QStringLiteral("already")) : outcome == QStringLiteral("read");
+            if (!known || exitCode != 0 || !o.value("ok").toBool()) {
+                if (outcome == QStringLiteral("unconfirmed")) manualRequired = true;
+                // A proven local refusal precedes any command attempt. Do
+                // not lift an existing uncertainty lock, but do not create
+                // a new one for this unsent request either.
+                fail(o.value("message").toString(tr("État du robot non vérifié.")), outcome != QStringLiteral("not_sent"));
                 return;
             }
             robotName = o.value("name").toString(tr("Aspirateur"));
@@ -54,6 +61,7 @@ public:
             if (charge < 0 || charge > 100) charge = -1;
             detail = o.value("message").toString();
             valid = true;
+            manualRequired = false;
             emit changed();
         });
     }
@@ -65,6 +73,7 @@ public:
     }
     bool busy() const { return active; }
     bool available() const { return valid; }
+    bool manualRefreshRequired() const { return manualRequired; }
     int battery() const { return charge; }
     QString name() const { return robotName; }
     QString status() const { return robotStatus; }
@@ -78,7 +87,8 @@ public:
             std::fflush(stderr);
         }
     }
-    Q_INVOKABLE void refresh() { start({}); }
+    Q_INVOKABLE void refresh() { start({"--manual-refresh"}); }
+    Q_INVOKABLE void automaticRefresh() { if (!manualRequired) start({"--automatic"}); }
     Q_INVOKABLE void command(const QString &action) {
         if (!valid || !QStringList{"start","pause","resume","stop","dock"}.contains(action)) return;
         start({"--action",action});
@@ -90,6 +100,7 @@ private:
         if (active || process.state() != QProcess::NotRunning) return;
         active = true;
         timedOut = false;
+        inFlightAction = args.contains("--action");
         detail = tr("Connexion locale…");
         emit changed();
         process.setProgram("/usr/libexec/aspirateur-robot-kde-widget-helper");
@@ -97,8 +108,9 @@ private:
         process.start();
         timer.start();
     }
-    void fail(const QString &text) {
+    void fail(const QString &text, bool markActionUncertain = true) {
         valid = false;
+        if (inFlightAction && markActionUncertain) manualRequired = true;
         charge = -1;
         robotStatus = tr("État non vérifié");
         detail = text;
@@ -106,7 +118,7 @@ private:
     }
     QProcess process;
     QTimer timer;
-    bool active = false, timedOut = false, valid = false;
+    bool active = false, timedOut = false, valid = false, inFlightAction = false, manualRequired = false;
     int charge = -1;
     QString robotName = tr("Aspirateur");
     QString robotStatus = tr("En attente");

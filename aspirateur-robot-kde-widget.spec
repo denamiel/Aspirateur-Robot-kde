@@ -1,9 +1,9 @@
-%global commit 9a52a51c2d7f0b622c494114bee8fed244f7551a
+%global commit 7051e4aaed6d603316ea13df7fdc1b1bd9de7b29
 %global appletid org.denamiel.aspirateurrobot
 
 Name:           aspirateur-robot-kde-widget
 Version:        0.1.0
-Release:        0.4.rc4%{?dist}
+Release:        0.5.rc5%{?dist}
 Summary:        Widget Plasma 6 pour Aspirateur Robot KDE
 License:        MIT
 URL:            https://github.com/denamiel/Aspirateur-Robot-kde
@@ -22,7 +22,7 @@ BuildRequires:  mesa-dri-drivers
 BuildRequires:  libglvnd-glx
 BuildRequires:  python3-pillow
 BuildRequires:  dbus-tools
-Requires:       aspirateur-robot-kde >= 0.1.0-0.2.rc2
+Requires:       aspirateur-robot-kde >= 0.1.0-0.3.rc3
 Requires:       plasma-workspace >= 6
 Requires:       kf6-kirigami
 Requires:       qt6-qtdeclarative
@@ -81,6 +81,8 @@ bash widget/tests/test_plasma_viewer_glass.sh "%{buildroot}%{_datadir}/plasma/pl
 %{_datadir}/plasma/plasmoids/%{appletid}/
 
 %changelog
+* Mon Dec 28 2026 Aspirateur Robot KDE contributors - 0.1.0-0.5.rc5
+- Moteur sécurisé commun, blocage des commandes et actualisations manuelles après incertitude.
 * Mon Dec 28 2026 Aspirateur Robot KDE contributors - 0.1.0-0.4.rc4
 - Affiche le pourcentage de flou à côté du curseur.
 * Mon Dec 28 2026 Aspirateur Robot KDE contributors - 0.1.0-0.3.rc3

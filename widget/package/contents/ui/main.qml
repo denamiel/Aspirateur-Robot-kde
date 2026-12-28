@@ -29,13 +29,13 @@ PlasmoidItem {
     RobotController { id: controller }
     Component.onCompleted: {
         controller.reportSmoke("root")
-        controller.refresh()
+        controller.automaticRefresh()
     }
     Timer {
         interval: 120000
         repeat: true
         running: true
-        onTriggered: if (!controller.busy) controller.refresh()
+        onTriggered: if (!controller.busy) controller.automaticRefresh()
     }
 
     compactRepresentation: MouseArea {
@@ -93,12 +93,14 @@ PlasmoidItem {
                     Layout.fillWidth: true
                     PC.Label {
                         text: controller.name
+                        textFormat: Text.PlainText
                         font.weight: Font.DemiBold
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                     }
                     PC.Label {
                         text: controller.status
+                        textFormat: Text.PlainText
                         Layout.fillWidth: true
                         elide: Text.ElideRight
                     }

@@ -2,7 +2,7 @@
 Type=Application
 Name=Aspirateur Robot KDE
 Comment=Pilotage local d'un aspirateur robot compatible
-Exec=aspirateur-robot-kde
+Exec=/usr/bin/aspirateur-robot-kde
 Icon=aspirateur-robot-kde
 StartupWMClass=aspirateur-robot-kde
 Terminal=false

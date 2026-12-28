@@ -1,0 +1,53 @@
+name: Qualification sécurité Aspirateur Robot KDE
+on:
+  push:
+    branches: [codex/audit-securite-roomba]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  fedora45:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    container: fedora:45
+    steps:
+      - name: Installer les outils Fedora
+        run: |
+          dnf -y install git rpm-build cmake gcc-c++ qt6-qtbase-devel qt6-qtdeclarative-devel python3-devel python3-pyside6 desktop-file-utils hicolor-icon-theme qt6-qtsvg openssl plasma-sdk plasma-desktop dbus-daemon xorg-x11-server-Xvfb xorg-x11-xauth mesa-dri-drivers libglvnd-glx python3-pillow dbus-tools kf6-kirigami libsecret
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Construire les deux RPM candidats et exécuter leurs tests natifs
+        shell: bash
+        run: |
+          set -euo pipefail
+          topdir=$(mktemp -d)
+          mkdir -p "$topdir/SOURCES"
+          source=$(sed -n 's/^%global commit //p' aspirateur-robot-kde.spec)
+          test "$source" = "$(sed -n 's/^%global commit //p' aspirateur-robot-kde-widget.spec)"
+          git -c safe.directory="$PWD" archive --format=tar --prefix="Aspirateur-Robot-kde-$source/" "$source" | gzip > "$topdir/SOURCES/Aspirateur-Robot-kde-$source.tar.gz"
+          rpmbuild -bb --define "_topdir $topdir" aspirateur-robot-kde.spec
+          rpmbuild -bb --define "_topdir $topdir" aspirateur-robot-kde-widget.spec
+          dnf -y install "$topdir/RPMS/noarch/aspirateur-robot-kde-0.1.0-0.3.rc3.fc45.noarch.rpm" "$topdir/RPMS/x86_64/aspirateur-robot-kde-widget-0.1.0-0.5.rc5.fc45.x86_64.rpm"
+          test "$(rpm -q --qf '%{VERSION}-%{RELEASE}' aspirateur-robot-kde)" = '0.1.0-0.3.rc3.fc45'
+          test "$(rpm -q --qf '%{VERSION}-%{RELEASE}' aspirateur-robot-kde-widget)" = '0.1.0-0.5.rc5.fc45'
+          rpm -V aspirateur-robot-kde aspirateur-robot-kde-widget
+          /usr/bin/aspirateur-robot-kde --help | grep -F -- '--enregistrer-empreinte'
+      - name: Tester le véritable plugin installé avec un helper fictif isolé
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S widget/backend -B ci-build -DCMAKE_BUILD_TYPE=Release -DQML_INSTALL_DIR=/usr/lib64/qt6/qml
+          cmake --build ci-build --parallel 2
+          helper=/usr/libexec/aspirateur-robot-kde-widget-helper
+          backup=$(mktemp)
+          cp -p "$helper" "$backup"
+          trap 'cp -p "$backup" "$helper"; rm -f "$backup"' EXIT
+          install -m 0755 widget/tests/fake-helper.py "$helper"
+          export ASPIRATEUR_TEST_LOG=$(mktemp)
+          export QT_QPA_PLATFORM=offscreen
+          ci-build/test_widget_plugin /usr/lib64/qt6/qml --fixture
+          cat "$ASPIRATEUR_TEST_LOG"
+          cp -p "$backup" "$helper"
+          rpm -V aspirateur-robot-kde aspirateur-robot-kde-widget

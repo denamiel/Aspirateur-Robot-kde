@@ -9,7 +9,11 @@ INSTALLER (sans sudo)
 1. Extrais l'archive dans un dossier de ton choix.
 2. Ouvre un terminal dans le dossier extrait, puis exécute :
    bash Installer.sh
-3. Dans le menu des applications KDE, recherche « Roomba – Pilotage local ».
+3. Dans le menu des applications KDE, recherche « Aspirateur Robot KDE ».
+
+Ne superpose pas une installation manuelle et un paquet RPM : consulte
+la procédure de migration dans README.md. Pour vérifier ou mettre de côté
+une ancienne installation, utilise Migrer-vers-RPM.py (sans sudo).
 
 PySide6 est requis (il est normalement déjà disponible avec Mirivue KDE).
 Si nécessaire : sudo dnf install python3-pyside6
@@ -25,18 +29,21 @@ UTILISER
 • Le retour à la base met d'abord en pause un nettoyage en cours.
 • Une commande envoyée n'est pas forcément exécutée : le panneau distingue
   envoi et changement d'état confirmé.
-• Le firmware du i7 présente un certificat TLS autosigné. La connexion
-  locale vérifie l'identifiant et le modèle découverts du robot avant de
-  s'authentifier, mais ne valide pas le certificat à l'aide d'une autorité
-  publique. Utilise exclusivement ton réseau local de confiance.
+• Le certificat TLS autosigné doit être épinglé avant toute requête MQTT.
+  Consulte la procédure de vérification indépendante et d'enregistrement
+  dans README.md. Aucune clé ne sera envoyée si l'empreinte manque ou diffère.
+  La simple lecture de l'empreinte n'atteste pas l'identité du robot.
+• Après une commande non confirmée, les deux interfaces restent bloquées
+  jusqu'à une actualisation manuelle authentifiée et vérification physique.
 • Ne publie pas le port MQTT du robot sur Internet.
-• MQTT n'accepte qu'une connexion locale simultanée : ferme l'application
-  iRobot si nécessaire. Le panneau se déconnecte après chaque opération.
+• Un verrou commun empêche le panneau, le widget et la CLI de se gêner.
+  Les autres clients MQTT locaux ne sont pas concernés par ce verrou.
+  Le panneau se déconnecte après chaque opération.
 
 DÉSINSTALLER
-rm -f -- "$HOME/.local/share/applications/tress-roomba.desktop"
-rm -f -- "$HOME/.local/share/tress-roomba/roomba.py"
-rmdir -- "$HOME/.local/share/tress-roomba"
+Pour une ancienne installation manuelle, mise de côté réversible :
+python3 Migrer-vers-RPM.py --mettre-de-cote
+Pour une installation RPM : sudo dnf remove aspirateur-robot-kde
 
 La désinstallation ne supprime pas la clé de connexion KDE.
 Pour supprimer cette clé spécifique (rend l'accès impossible sans nouvel

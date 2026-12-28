@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 src="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+if [[ -e /usr/bin/aspirateur-robot-kde || -L /usr/bin/aspirateur-robot-kde ]] ||
+   { command -v rpm >/dev/null && rpm -q --quiet aspirateur-robot-kde; }; then
+  echo "Une installation système existe déjà. Utilise DNF et la procédure de migration du README ; aucune copie personnelle n’a été créée." >&2
+  exit 1
+fi
 command -v secret-tool >/dev/null || { echo "Le trousseau secret-tool est requis."; exit 1; }
 python3 -c 'import PySide6.QtWidgets' || { echo "Installe d’abord PySide6 (sudo dnf install python3-pyside6)."; exit 1; }
 if ! test -r "$src/roomba.py"; then echo "Fichier roomba.py absent : extrais l’archive en entier."; exit 1; fi
