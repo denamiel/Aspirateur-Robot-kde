@@ -79,6 +79,13 @@ instrument += """
                     object.cfg_blurStrength=55
                     if (object.cfg_backgroundMode===2 && object.cfg_blurStrength===55)
                         console.info("ASPIRATEUR_QA configuration true")
+                    var correct=true
+                    for (const value of [0, 55, 100]) {
+                        object.cfg_blurStrength=value
+                        if (object.cfg_blurStrength!==value || object.displayedBlurPercentage!==value+" %")
+                            correct=false
+                    }
+                    if (correct) console.info("ASPIRATEUR_QA percentage true")
                     object.destroy()
                 }
                 if (refreshButton.detailText===controller.message)

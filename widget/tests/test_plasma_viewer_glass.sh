@@ -29,7 +29,7 @@ for render in opengl software; do
   cat "$work/$render.log"
   test "$status" = 124 -o "$status" = 0
   grep -F 'ASPIRATEUR_QA wallpaper assigned' "$work/$render.log"
-  for marker in 'configuration true' 'tooltip true' 'compact true' 'confirmation true'; do
+  for marker in 'configuration true' 'percentage true' 'tooltip true' 'compact true' 'confirmation true'; do
     grep -F "ASPIRATEUR_QA $marker" "$work/$render.log"
   done
   grep -F 'AspirateurWidget smoke: root' "$work/$render.log"
